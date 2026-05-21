@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Гибридный маркетплейс</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <style>
+    #map { height: 400px; }
+    .lot { border:1px solid #ccc; margin:10px; padding:10px; }
+  </style>
+</head>
+<body>
+  <h1>Все предложения</h1>
+  <form method="get" action="/">
+    <select name="type">
+      <option value="all">Все</option>
+      <option value="ad">Объявления</option>
+      <option value="catalog">Каталог</option>
+      <option value="auction">Аукционы</option>
+    </select>
+    <input type="text" name="lat" placeholder="Широта">
+    <input type="text" name="lng" placeholder="Долгота">
+    <input type="number" name="radius" placeholder="Радиус (м)">
+    <button type="submit">Фильтр</button>
+  </form>
+  <% if (user) { %>
+    <a href="/auth/logout">Выйти</a>
+    <form action="/lots/create" method="post">
+      <input name="title" placeholder="Название" required>
+      <select name="type">
+        <option value="ad">Объявление</option>
+        <option value="catalog">Каталог</option>
+        <option value="auction">Аукцион</option>
+      </select>
+      <input name="price" type="number" step="0.01" placeholder="Цена/Старт">
+      <input name="lat" placeholder="Широта" required>
+      <input name="lng" placeholder="Долгота" required>
+      <input name="endTime" type="datetime-local" placeholder="Конец аукциона">
+      <input name="bidIncrement" type="number" placeholder="Шаг ставки">
+      <button>Создать</button>
+    </form>
+  <% } else { %>
+    <a href="/auth/login">Войти</a> / <a href="/auth/register">Регистрация</a>
+  <% } %>
+  <div id="map"></div>
+  <div>
+    <% lots.forEach(lot => { %>
+      <div class="lot">
+        <strong><%= lot.title %></strong> [<%= lot.type %>] 
+        Цена: <%= lot.currentBid || lot.price %>
+        <a href="/lots/<%= lot._id %>">Подробнее</a>
+      </div>
+    <% }) %>
+  </div>
+  <script>
+    const map = L.map('map').setView([55.75, 37.62], 10);
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png').addTo(map);
+    <% lots.forEach(lot => { %>
+      L.marker([<%= lot.location.coordinates[1] %>, <%= lot.location.coordinates[0] %>])
+       .addTo(map).bindPopup("<b><%= lot.title %></b>");
+    <% }) %>
+  </script>
+</body>
+</html>

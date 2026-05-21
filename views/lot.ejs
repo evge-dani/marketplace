@@ -1,0 +1,14 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title><%= lot.title %></title>
+</head>
+<body>
+  <h1><%= lot.title %></h1>
+  <p><%= lot.description %></p>
+  <p>Тип: <%= lot.type %></p>
+  <p>Цена: <%= lot.currentBid || lot.price %></p>
+  <p>Продавец: <%= lot.seller.username %></p>
+  <a href="/">На главную</a>
+</body>
+</html>

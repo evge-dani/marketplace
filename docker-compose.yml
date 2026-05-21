@@ -1,0 +1,19 @@
+version: '3.8'
+services:
+  app:
+    build: .
+    ports:
+      - "3000:3000"
+    environment:
+      - MONGODB_URI=mongodb://mongo:27017/hybridmarket
+      - SESSION_SECRET=supersecretkey
+    depends_on:
+      - mongo
+    restart: always
+  mongo:
+    image: mongo:6
+    volumes:
+      - mongo-data:/data/db
+    restart: always
+volumes:
+  mongo-data:
